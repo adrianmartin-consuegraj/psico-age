@@ -1,0 +1,95 @@
+<main class="shell">
+  <header>
+    <button class="brand" (click)="mode.set('home')" aria-label="Volver al inicio">
+      <span class="brain">ψ</span><span>Psico<span>AGE</span></span>
+    </button>
+    <div class="stats" aria-label="Tu progreso">
+      <span title="Racha">🔥 <b>{{ streak() }}</b></span>
+      <span title="Experiencia">⚡ <b>{{ xp() }} XP</b></span>
+      <span title="Vidas">♥ <b>{{ hearts() }}</b></span>
+      <span class="avatar">A</span>
+    </div>
+  </header>
+
+  @if (mode() === 'home') {
+    <section class="hero">
+      <div>
+        <p class="eyebrow">ENTRENAMIENTO PSICOTÉCNICO · AGE C2</p>
+        <h1>Hoy estás un paso más cerca <em>de tu plaza.</em></h1>
+        <p class="intro">Sesiones cortas, explicaciones claras y práctica inteligente para dominar lo que más cuesta.</p>
+        <button class="primary" (click)="start()">Continuar entrenamiento <span>→</span></button>
+      </div>
+      <aside class="daily-card">
+        <div class="target">◎</div>
+        <div><small>OBJETIVO DIARIO</small><strong>{{ dailyDone() }} de 5 retos</strong></div>
+        <div class="bar"><i [style.width.%]="dailyDone() * 20"></i></div>
+        <p>{{ dailyDone() >= 5 ? '¡Objetivo cumplido!' : '¡Solo quedan ' + (5 - dailyDone()) + '! Tú puedes.' }}</p>
+      </aside>
+    </section>
+
+    <section class="section-head">
+      <div><p class="eyebrow">ELIGE TU ENTRENAMIENTO</p><h2>¿Qué quieres practicar?</h2></div>
+      <span>Tu nivel: <b>En progreso</b></span>
+    </section>
+
+    <section class="training-grid">
+      <button class="training coral" (click)="start('Reglas de tres')">
+        <span class="category-icon">%</span><span class="level">NIVEL 2 · 45%</span>
+        <h3>Reglas de tres</h3><p>Proporciones sin miedo. Aprende a plantearlas en segundos.</p>
+        <span class="mini-bar"><i style="width:45%"></i></span><b>Practicar <span>→</span></b>
+      </button>
+      <button class="training violet" (click)="start('Palabras')">
+        <span class="category-icon">Aa</span><span class="level">NIVEL 1 · 28%</span>
+        <h3>Palabras</h3><p>Sinónimos, antónimos y ese vocabulario que siempre aparece.</p>
+        <span class="mini-bar"><i style="width:28%"></i></span><b>Practicar <span>→</span></b>
+      </button>
+      <button class="training blue" (click)="start('Divisiones')">
+        <span class="category-icon">÷</span><span class="level">NIVEL 2 · 62%</span>
+        <h3>Divisiones</h3><p>Recupera el método manual y gana velocidad paso a paso.</p>
+        <span class="mini-bar"><i style="width:62%"></i></span><b>Practicar <span>→</span></b>
+      </button>
+      <button class="training amber" (click)="start('Sucesiones')">
+        <span class="category-icon">↗</span><span class="level">NIVEL 3 · 76%</span>
+        <h3>Sucesiones</h3><p>Descubre patrones y aprende los trucos más frecuentes.</p>
+        <span class="mini-bar"><i style="width:76%"></i></span><b>Practicar <span>→</span></b>
+      </button>
+    </section>
+
+    <section class="tip-card">
+      <span class="bulb">✦</span><div><small>TRUCO DEL DÍA</small><h3>En las sucesiones, mira primero las diferencias</h3><p>Resta cada número al siguiente. Si la diferencia no es constante, prueba a multiplicar o alternar dos patrones.</p></div>
+      <button (click)="start('Sucesiones')">Probar ahora →</button>
+    </section>
+  } @else {
+    <section class="quiz-wrap">
+      <div class="quiz-top">
+        <button class="close" (click)="mode.set('home')" aria-label="Salir">×</button>
+        <div class="quiz-progress"><i [style.width.%]="progress()"></i></div>
+        <span>{{ questionIndex() + 1 }} / {{ questions.length }}</span>
+      </div>
+      <article class="quiz-card">
+        <p class="eyebrow">{{ current().category }} · RETO RÁPIDO</p>
+        <span class="big-icon">{{ current().icon }}</span>
+        <h2>{{ current().prompt }}</h2>
+        <div class="problem">{{ current().detail }}</div>
+        <div class="answers">
+          @for (option of current().options; track option; let i = $index) {
+            <button (click)="choose(option)" [class.selected]="selected() === option" [class.correct]="checked() && option === current().answer" [class.wrong]="checked() && selected() === option && option !== current().answer">
+              <span>{{ ['A','B','C','D'][i] }}</span>{{ option }}
+            </button>
+          }
+        </div>
+        @if (!checked()) {
+          <button class="hint" (click)="showTip.set(!showTip())">💡 Necesito una pista</button>
+          @if (showTip()) { <p class="hint-box">{{ current().tip }}</p> }
+          <button class="primary full" [disabled]="!selected()" (click)="check()">Comprobar respuesta</button>
+        } @else {
+          <div class="feedback" [class.success]="selected() === current().answer">
+            <strong>{{ selected() === current().answer ? '¡Muy bien! +15 XP' : 'Casi. La respuesta correcta es ' + current().answer }}</strong>
+            <p>{{ current().tip }}</p>
+          </div>
+          <button class="primary full" (click)="next()">{{ questionIndex() === questions.length - 1 ? 'Terminar sesión' : 'Siguiente reto' }} →</button>
+        }
+      </article>
+    </section>
+  }
+</main>
